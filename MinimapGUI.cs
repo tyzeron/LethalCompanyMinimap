@@ -18,7 +18,7 @@ namespace LethalCompanyMinimap.Component
     public class MinimapGUI : MonoBehaviour
     {
         private const int GUI_WIDTH = 500;
-        private const int GUI_HEIGHT = 650;
+        private const int GUI_HEIGHT = 690;
         private const int ITEMWIDTH = 300;
 
         public ModHotkey guiKey = new ModHotkey(MinimapMod.defaultGuiKey, null);
@@ -44,6 +44,7 @@ namespace LethalCompanyMinimap.Component
         public bool showShipArrow;
         public bool showCompass;
         public bool showHeadCam;
+        public bool showExitPath;
         public bool freezePlayerIndex;
         public bool hostOverride;
         
@@ -54,13 +55,13 @@ namespace LethalCompanyMinimap.Component
         private bool lastEnableMinimap;
         private bool lastShowLoots, lastShowEnemies, lastShowTurrets, lastShowLivePlayers;
         private bool lastShowDeadPlayers, lastShowRadarBoosters, lastShowTerminalCodes;
-        private bool lastShowShipArrow, lastShowCompass, lastShowHeadCam;
+        private bool lastShowShipArrow, lastShowCompass, lastShowHeadCam, lastShowExitPath;
         
         // Store locked host values for enforcement (clients only)
         private bool? lockedEnableMinimap;
         private bool? lockedShowLoots, lockedShowEnemies, lockedShowTurrets, lockedShowLivePlayers;
         private bool? lockedShowDeadPlayers, lockedShowRadarBoosters, lockedShowTerminalCodes;
-        private bool? lockedShowShipArrow, lockedShowCompass, lockedShowHeadCam;
+        private bool? lockedShowShipArrow, lockedShowCompass, lockedShowHeadCam, lockedShowExitPath;
 
         private string[] navbarStr = { "Minimap", "Icons", "Select Target", "Keybinds" };
         private readonly KeyboardShortcut escapeKey = new KeyboardShortcut(KeyCode.Escape);
@@ -352,6 +353,10 @@ namespace LethalCompanyMinimap.Component
                 {
                     showHeadCam = lockedShowHeadCam.Value;
                 }
+                if (lockedShowExitPath.HasValue)
+                {
+                    showExitPath = lockedShowExitPath.Value;
+                }
             }
         }
 
@@ -412,6 +417,7 @@ namespace LethalCompanyMinimap.Component
             lastShowLivePlayers = showLivePlayers;
             lastShowDeadPlayers = showDeadPlayers;
             lastShowRadarBoosters = showRadarBoosters;
+            lastShowExitPath = showExitPath;
             lastShowTerminalCodes = showTerminalCodes;
             lastShowShipArrow = showShipArrow;
             lastShowCompass = showCompass;
@@ -430,7 +436,8 @@ namespace LethalCompanyMinimap.Component
                    lastShowTerminalCodes != showTerminalCodes ||
                    lastShowShipArrow != showShipArrow ||
                    lastShowCompass != showCompass ||
-                   lastShowHeadCam != showHeadCam;
+                   lastShowHeadCam != showHeadCam ||
+                   lastShowExitPath != showExitPath;
         }
 
         public void SendHostSettingsToClients()
@@ -451,7 +458,8 @@ namespace LethalCompanyMinimap.Component
                    $"terminalCodes={(showTerminalCodes ? "show" : "hide")};" +
                    $"shipArrow={(showShipArrow ? "show" : "hide")};" +
                    $"compass={(showCompass ? "show" : "hide")};" +
-                   $"headCam={(showHeadCam ? "show" : "hide")}";
+                   $"headCam={(showHeadCam ? "show" : "hide")};" +
+                   $"exitPath={(showExitPath ? "show" : "hide")}";
         }
 
         public void ApplyHostSettings(string settingsData)
@@ -544,6 +552,10 @@ namespace LethalCompanyMinimap.Component
                         showHeadCam = value;
                         lockedShowHeadCam = value; // Lock this value
                         break;
+                    case "exitPath":
+                        showExitPath = value;
+                        lockedShowExitPath = value;
+                        break;
                 }
             }
             
@@ -565,6 +577,7 @@ namespace LethalCompanyMinimap.Component
             lockedShowShipArrow = null;
             lockedShowCompass = null;
             lockedShowHeadCam = null;
+            lockedShowExitPath = null;
             
             // Set host override to false and save
             if (MinimapMod.hostOverrideActive != null)
@@ -715,6 +728,7 @@ namespace LethalCompanyMinimap.Component
                         bool oldShowShipArrow = showShipArrow;
                         bool oldShowCompass = showCompass;
                         bool oldShowHeadCam = showHeadCam;
+                        bool oldShowExitPath = showExitPath;
                         
                         // Disable all icon toggles when host override is active
                         GUI.enabled = !shouldDisableToggles;
@@ -728,7 +742,8 @@ namespace LethalCompanyMinimap.Component
                         showShipArrow = GUI.Toggle(new Rect(guiCenterX, guiYpos + 370, ITEMWIDTH, 30), showShipArrow, "Show Ship Arrow", toggleStyle);
                         showCompass = GUI.Toggle(new Rect(guiCenterX, guiYpos + 410, ITEMWIDTH, 30), showCompass, "Show Compass", toggleStyle);
                         showHeadCam = GUI.Toggle(new Rect(guiCenterX, guiYpos + 450, ITEMWIDTH, 30), showHeadCam, "Show Head Camera", toggleStyle);
-                        
+                        showExitPath = GUI.Toggle(new Rect(guiCenterX, guiYpos + 490, ITEMWIDTH, 30), showExitPath, "Show Exit Path", toggleStyle);
+
                         // If disabled, restore old values to prevent changes
                         if (shouldDisableToggles)
                         {
@@ -742,15 +757,16 @@ namespace LethalCompanyMinimap.Component
                             showShipArrow = oldShowShipArrow;
                             showCompass = oldShowCompass;
                             showHeadCam = oldShowHeadCam;
+                            showExitPath = oldShowExitPath;
                         }
                         
                         GUI.enabled = isHost; // Disable HostOverride toggle if user is not host
-                        hostOverride = GUI.Toggle(new Rect(guiCenterX, guiYpos + 490, ITEMWIDTH, 30), hostOverride, "Host Override", toggleStyle);
+                        hostOverride = GUI.Toggle(new Rect(guiCenterX, guiYpos + 530, ITEMWIDTH, 30), hostOverride, "Host Override", toggleStyle);
                         GUI.enabled = true; // Re-enable for other controls
                         
                         // Disable buttons for non-host users when host override is active
                         GUI.enabled = !shouldDisableToggles;
-                        if (LeftClickButton(new Rect(guiCenterX, guiYpos + 530, ITEMWIDTH, 30), "Show all Icons"))
+                        if (LeftClickButton(new Rect(guiCenterX, guiYpos + 570, ITEMWIDTH, 30), "Show all Icons"))
                         {
                             showLoots = true;
                             showEnemies = true;
@@ -762,8 +778,9 @@ namespace LethalCompanyMinimap.Component
                             showShipArrow = true;
                             showCompass = true;
                             showHeadCam = true;
+                            showExitPath = true;
                         }
-                        if (LeftClickButton(new Rect(guiCenterX, guiYpos + 570, ITEMWIDTH, 30), "Hide all Icons"))
+                        if (LeftClickButton(new Rect(guiCenterX, guiYpos + 610, ITEMWIDTH, 30), "Hide all Icons"))
                         {
                             showLoots = false;
                             showEnemies = false;
@@ -775,6 +792,7 @@ namespace LethalCompanyMinimap.Component
                             showShipArrow = false;
                             showCompass = false;
                             showHeadCam = false;
+                            showExitPath = false;
                         }
                         GUI.enabled = true; // Re-enable for other controls
                         break;
